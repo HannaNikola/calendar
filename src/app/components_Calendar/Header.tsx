@@ -25,7 +25,7 @@ export default function Header({
           {!shouldHide && (
             <>
               {(screenType === "tabletWide" || screenType === "desktop") && (
-                <div className="ml-2 hidden md:block">
+                <div className="ml-2 hidden md:block shrink-0">
                   <Navbar
                     type={screenType}
                     onSettingsClick={onSettingsClick}

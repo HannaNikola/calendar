@@ -17,6 +17,7 @@ const variantsButton = cva(
       },
       size: {
         default: "w-[90px] px-4 py-1 ",
+        mini: " px-2 py-2 h-[20px] w-[60px]",
         small: " px-3 py-3 h-[20px] w-[70px]",
         medium: "",
         large: "w-[260px] px-4 py-5 ",

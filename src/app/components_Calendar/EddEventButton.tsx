@@ -24,12 +24,12 @@ const AddEventButton = () => {
   };
 
   const variant = screenType === "desktop" ? "rounded" : "transper";
-  const size = screenType === "desktop" ? "large" : "small";
+  const size = screenType === "desktop" ? "large" : "mini";
 
-  return (
+   return (
     <Button onClick={handleAddClick} variant={variant } size={size}>
       <Plus size={20} className={screenType === "mobail" ? "" : "mr-1 text-main"} />
-       {screenType !== "mobail" && "New event"} 
+       {screenType === "desktop"  ? "New event" : "Add" } 
     </Button>
   );
 };
