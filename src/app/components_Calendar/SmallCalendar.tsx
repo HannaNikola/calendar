@@ -155,13 +155,13 @@ export default function SmallCalendar({ mode }: SmallCalendarProps) {
   return (
     <section className="flex w-full max-lg:flex-row-reverse lg:flex-col lg:max-w-[290px]">
       {screenType === "desktop" && (
-        <div className=" flex mb-3 ">
+        <div className="hidden lg:flex  mb-3 ">
           <EddEventButton />
         </div>
       )}
 
       {screenType === "desktop" && (
-        <div className="w-[260px] h-[400px]">
+        <div className="hidden lg:block w-[260px] h-[400px]">
           <DatePicker
             renderDayContents={renderDayContents}
             monthsShown={2}

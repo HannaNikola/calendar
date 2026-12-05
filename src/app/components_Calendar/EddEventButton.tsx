@@ -27,9 +27,9 @@ const AddEventButton = () => {
   const size = screenType === "desktop" ? "large" : "small";
 
   return (
-    <Button onClick={handleAddClick} variant={variant} size={size}>
-      <Plus size={20} className="mr-1 text-main" />
-      Add
+    <Button onClick={handleAddClick} variant={variant } size={size}>
+      <Plus size={20} className={screenType === "mobail" ? "" : "mr-1 text-main"} />
+       {/* {screenType !== "mobail" && "New event"} */}Add
     </Button>
   );
 };
