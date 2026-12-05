@@ -29,7 +29,7 @@ const AddEventButton = () => {
   return (
     <Button onClick={handleAddClick} variant={variant } size={size}>
       <Plus size={20} className={screenType === "mobail" ? "" : "mr-1 text-main"} />
-       {/* {screenType !== "mobail" && "New event"} */}Add
+       {screenType !== "mobail" && "New event"} 
     </Button>
   );
 };
