@@ -1,8 +1,6 @@
 import { SelectionToolbarProps } from "../types/typeSelectionToolbar";
 
 
-
-
 export const SelectionToolbar = ({
   allSelected,
   selectedCount,
@@ -23,7 +21,7 @@ export const SelectionToolbar = ({
         <button onClick={onDelete}>
           Delete ({selectedCount})
         </button>
-      )}
+       )} 
     </div>
   );
 };
