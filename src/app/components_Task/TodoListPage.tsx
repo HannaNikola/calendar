@@ -44,7 +44,7 @@ export const TodoListPage = ({ filter }: { filter: TodoFilter }) => {
   }
 
   return (
-    <div className="flex w-full flex-col">
+     <div className="flex min-h-0 w-full flex-1 flex-col">
       <SelectableTaskList todos={visibleTodos} />
     </div>
   );

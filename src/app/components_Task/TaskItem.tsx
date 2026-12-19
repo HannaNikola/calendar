@@ -109,7 +109,6 @@ export const TaskItem = ({
         />
       )}
 
-      {/* <div className="min-w-0 w-full"></div> */}
       <div className="min-w-0 w-full">
         {linkedEvents && (
           <div className="flex mb-2 w-full min-w-0 border-2 p-1 rounded-2xl border-gray-200 bg-gray-medium-background overflow-hidden text-small">

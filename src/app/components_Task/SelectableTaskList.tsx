@@ -38,7 +38,7 @@ export const SelectableTaskList = ({ todos }: { todos: CalendarTodo[] }) => {
   };
 
   return (
-    <>
+    <div className="flex min-h-0 w-full flex-1 flex-col">
       <SelectionToolbar
         allSelected={allSelected}
         selectedCount={selectedIds.length}
@@ -47,7 +47,7 @@ export const SelectableTaskList = ({ todos }: { todos: CalendarTodo[] }) => {
         onDelete={handleDeleteSelected}
       />
 
-      <ul className="flex w-full flex-col">
+      <ul className="flex w-full flex-1 flex-col">
         {pageItems.map((item) => (
           <TaskItem
             key={item._id}
@@ -59,29 +59,29 @@ export const SelectableTaskList = ({ todos }: { todos: CalendarTodo[] }) => {
         ))}
       </ul>
 
-      {totalPages > 1 && (
-        <div className="mt-2 flex items-center justify-center gap-3">
-          <Button
-            variant="default"
-            size="default"
-            disabled={page === 1}
-            onClick={() => setPage(page - 1)}
-          >
-            Prev
-          </Button>
-          <span className="text-small">
-            {page} / {totalPages}
-          </span>
-          <Button
-            variant="default"
-            size="default"
-            disabled={page === totalPages}
-            onClick={() => setPage(page + 1)}
-          >
-            Next
-          </Button>
-        </div>
-      )}
-    </>
+      <div className="mt-auto flex shrink-0 items-center justify-center gap-3 pt-2">
+        <Button
+          variant="default"
+          size="default"
+          disabled={page === 1}
+          onClick={() => setPage(page - 1)}
+        >
+          Prev
+        </Button>
+
+        <span className="text-small">
+          {page} / {totalPages}
+        </span>
+
+        <Button
+          variant="default"
+          size="default"
+          disabled={page === totalPages}
+          onClick={() => setPage(page + 1)}
+        >
+          Next
+        </Button>
+      </div>
+    </div>
   );
 };
