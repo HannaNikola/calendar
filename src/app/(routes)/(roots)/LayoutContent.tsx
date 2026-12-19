@@ -6,12 +6,13 @@ import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/app/store/store";
 import { Suspense, useState } from "react";
 import { useEventHandlers } from "../../hooks/useEventHandlers";
-import SmallCalendar from "../../components_Calendar/SmallCalendar";
+import SmallCalendar from "../../shared/components/SmallCalendar";
 import { ModalEvent } from "../../components_Calendar/ModalEvent";
 import { closeElementModal } from "../../store/sharedComponent/modalReducer";
 import SettingsSidebar from "../../components_SettingsSidebar/SettingsSidebar";
 import Footer from "../../components_Calendar/Footer";
 import { usePathname } from "next/navigation";
+import { ModalTodo } from "@/app/components_Task/ModalTodo";
 
 export const LayoutContent = ({ children, screenType }: any) => {
   const dispatch = useDispatch<AppDispatch>();
@@ -52,6 +53,13 @@ export const LayoutContent = ({ children, screenType }: any) => {
               handleDeleteEvent={handleDeleteEvent}
             />
           )}
+          {type === "todo" && (
+            <ModalTodo
+              isOpen={isOpen}
+              onClose={() => dispatch(closeElementModal())}
+            />
+          )}
+
           <Suspense>{children}</Suspense>
         </PageWrapper>
       </main>

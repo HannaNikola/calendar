@@ -1,11 +1,13 @@
 "use client";
+import { useScreenType } from "@/app/hooks/useScreenType";
+import { AppDispatch } from "@/app/store/store";
 import { Plus } from "lucide-react";
-import { Button } from "../shared/ui/Button";
 import { useDispatch } from "react-redux";
-import { AppDispatch } from "../store/store";
-import { useScreenType } from "../hooks/useScreenType";
-import { openElementModal } from "../store/sharedComponent/modalReducer";
-import { toISOString } from "../shared/utils/date";
+import { toISOString } from "../utils/date";
+import { openElementModal } from "@/app/store/sharedComponent/modalReducer";
+import { Button } from "../ui/Button";
+
+
 
 const AddEventButton = () => {
   const dispatch = useDispatch<AppDispatch>();

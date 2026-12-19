@@ -1,4 +1,4 @@
-import Filter from "./Filter";
+import Filter from "../shared/components/Filter";
 import { useSelector } from "react-redux";
 import { RootState } from "../store/store";
 import { usePathname } from "next/navigation";

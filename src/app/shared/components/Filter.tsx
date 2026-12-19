@@ -11,10 +11,10 @@ import {
   setFilterFocus,
   setSelectedItem,
   clearFilter,
-} from "../store/filters/filterReducer";
-import { selectFilterResult } from "../store/filters/selector";
-import { RootState, AppDispatch } from "../store/store";
-import { openElementModal } from "../store/sharedComponent/modalReducer";
+} from "../../store/filters/filterReducer";
+import { selectFilterResult } from "../../store/filters/selector";
+import { RootState, AppDispatch } from "../../store/store";
+import { openElementModal } from "../../store/sharedComponent/modalReducer";
 
 export const Filter = () => {
   const dispatch = useDispatch<AppDispatch>();

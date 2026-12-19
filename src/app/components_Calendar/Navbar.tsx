@@ -4,10 +4,10 @@ import Link from "next/link";
 import { Cog } from "lucide-react";
 import { CalendarDays } from "lucide-react";
 import { BookOpenCheck } from "lucide-react";
-import EddEventButton from "./EddEventButton";
 import { AdaptiveProps } from "../types/typesAdaptive";
 import { useScreenType } from "../hooks/useScreenType";
 import { usePathname } from "next/navigation";
+import EddEventButton from "../shared/components/EddEventButton";
 
 export default function Navbar({
   onSettingsClick,

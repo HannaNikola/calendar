@@ -6,6 +6,7 @@ import {
   deleteTodoApi,
   favoriteTodoApi,
   completedTodoApi,
+  deleteManyTodosApi,
 } from "@/app/api/todoApi";
 import { TodoStateProps } from "@/app/types/typesTodoApi";
 import { createSlice } from "@reduxjs/toolkit";
@@ -33,7 +34,7 @@ const todolSlice = createSlice({
       })
       .addCase(fetchTodosApi.rejected, (state, action) => {
         state.status = "failed";
-        state.error = action.payload as string || "Unknown error";
+        state.error = (action.payload as string) || "Unknown error";
       })
       .addCase(addTodoApi.pending, (state) => {
         state.status = "loading";
@@ -44,7 +45,7 @@ const todolSlice = createSlice({
       })
       .addCase(addTodoApi.rejected, (state, action) => {
         state.status = "failed";
-        state.error = action.payload as string || "Unknown error";
+        state.error = (action.payload as string) || "Unknown error";
       })
       .addCase(updateTodotApi.pending, (state) => {
         state.status = "loading";
@@ -57,7 +58,7 @@ const todolSlice = createSlice({
       })
       .addCase(updateTodotApi.rejected, (state, action) => {
         state.status = "failed";
-        state.error = action.payload as string || "Unknown error";
+        state.error = (action.payload as string) || "Unknown error";
       })
       .addCase(deleteTodoApi.pending, (state) => {
         state.status = "loading";
@@ -71,7 +72,19 @@ const todolSlice = createSlice({
       })
       .addCase(deleteTodoApi.rejected, (state, action) => {
         state.status = "failed";
-        state.error = action.payload as string || "Unknown error";
+        state.error = (action.payload as string) || "Unknown error";
+      })
+      .addCase(deleteManyTodosApi.pending, (state) => {
+        state.status = "loading";
+      })
+      .addCase(deleteManyTodosApi.fulfilled, (state, action) => {
+        state.status = "succeeded";
+        const removed = new Set(action.payload);
+        state.todos = state.todos.filter((item) => !removed.has(item._id));
+      })
+      .addCase(deleteManyTodosApi.rejected, (state, action) => {
+        state.status = "failed";
+        state.error = (action.payload as string) || "Unknown error";
       })
       .addCase(favoriteTodoApi.pending, (state) => {
         state.status = "loading";
@@ -84,7 +97,7 @@ const todolSlice = createSlice({
       })
       .addCase(favoriteTodoApi.rejected, (state, action) => {
         state.status = "failed";
-        state.error = action.payload as string || "Unknown error";
+        state.error = (action.payload as string) || "Unknown error";
       })
       .addCase(completedTodoApi.pending, (state) => {
         state.status = "loading";
@@ -97,7 +110,7 @@ const todolSlice = createSlice({
       })
       .addCase(completedTodoApi.rejected, (state, action) => {
         state.status = "failed";
-        state.error = action.payload as string || "Unknown error";
+        state.error = (action.payload as string) || "Unknown error";
       })
       .addCase(fetchLogoutUser.fulfilled, () => initialState)
       .addCase(fetchDeletedUser.fulfilled, () => initialState);
