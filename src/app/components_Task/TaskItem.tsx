@@ -22,9 +22,15 @@ import dayjs from "dayjs";
 export const TaskItem = ({
   item,
   className,
+  selectable = false,
+  checked = false,
+  onToggle,
 }: {
   item: CalendarTodo;
   className?: string;
+  selectable?: boolean;
+  checked?: boolean;
+  onToggle?: (id: string) => void;
 }) => {
   const dispatch = useDispatch<AppDispatch>();
   const { handeDeleteTodo } = useTodoHandlers();
@@ -48,7 +54,7 @@ export const TaskItem = ({
   const formattedEnd = item.end
     ? dayjs(item.end).format("DD/MM/YYYY HH:mm")
     : "—";
-    
+
   const formatDate = (date: string | Date) =>
     dayjs(date).format("DD/MM/YYYY HH:mm");
 
@@ -64,30 +70,46 @@ export const TaskItem = ({
     );
   };
 
+  const gridCols = selectable
+    ? `@md:grid-cols-[auto_minmax(0,1fr)_minmax(190px,auto)_auto]
+     @lg:grid-cols-[auto_minmax(0,1.5fr)_minmax(190px,auto)_auto]`
+    : `@md:grid-cols-[minmax(0,1fr)_minmax(190px,auto)_auto]
+     @lg:grid-cols-[minmax(0,1.5fr)_minmax(190px,auto)_auto]`;
+
   return (
     <li
       onClick={handleOpen}
       className={`
-        @container
-        box-border min-w-0 w-full mb-3
-        border border-transparent border-l-4
-        ${colorBorder}
-        rounded-lg shadow-md
-        transition-all duration-200
-        cursor-pointer
+    @container
+    box-border min-w-0 w-full mb-3
+    border border-transparent border-l-4
+    ${colorBorder}
+    rounded-lg shadow-md
+    transition-all duration-200
+    cursor-pointer
 
-        flex items-start gap-3 px-3 py-3
+    flex items-start gap-3 px-3 py-3
 
-        @md:grid @md:items-center
-        @md:grid-cols-[minmax(0,1fr)_minmax(190px,auto)_auto]
-        @md:gap-3 @md:px-3
+    @md:grid @md:items-center
+    @md:gap-3 @md:px-3
+    @lg:gap-4 @lg:px-4
+    ${gridCols}
 
-        @lg:grid-cols-[minmax(0,1.5fr)_minmax(190px,auto)_auto]
-        @lg:gap-4 @lg:px-4
-
-        ${className ?? ""}
-      `}
+    ${className ?? ""}
+  `}
     >
+      {selectable && (
+        <input
+          type="checkbox"
+          checked={checked}
+          onChange={() => item._id && onToggle?.(item._id)}
+          onClick={(e) => e.stopPropagation()}
+          aria-label={`Select ${item.title}`}
+          className="mt-1 h-4 w-4 shrink-0 cursor-pointer @md:mt-0"
+        />
+      )}
+
+      {/* <div className="min-w-0 w-full"></div> */}
       <div className="min-w-0 w-full">
         {linkedEvents && (
           <div className="flex mb-2 w-full min-w-0 border-2 p-1 rounded-2xl border-gray-200 bg-gray-medium-background overflow-hidden text-small">

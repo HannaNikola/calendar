@@ -1,13 +1,13 @@
 "use client";
 
 import EddEventButton from "./EddEventButton";
-import { useScreenType } from "../hooks/useScreenType";
+import { useScreenType } from "../../hooks/useScreenType";
 import DatePicker from "react-datepicker";
 import { useSelector } from "react-redux";
-import { RootState } from "../store/store";
-import { TooltipDesktop } from "../shared/ui/Tooltip";
+import { RootState } from "../../store/store";
+import { TooltipDesktop } from "../ui/Tooltip";
 import { useRouter } from "next/navigation";
-import { appToast } from "../shared/ui/AppToast";
+import { appToast } from "../ui/AppToast";
 
 type SmallCalendarProps = {
   mode: "calendar" | "task";

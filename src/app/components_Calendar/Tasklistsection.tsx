@@ -4,16 +4,12 @@ import { useState } from "react";
 import dayjs from "dayjs";
 import { Button } from "../shared/ui/Button";
 import { TaskItem } from "../components_Task/TaskItem";
-import { ModalTodo } from "../components_Task/ModalTodo";
-import { closeElementModal } from "../store/sharedComponent/modalReducer";
-
 
 
 
 
 export const Tasklistsection = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const { isOpen, type } = useSelector((state: RootState) => state.modal);
   const { todos } = useSelector((state: RootState) => state.todo);
   const [showToday, setShowToday] = useState(false);
 
@@ -70,13 +66,9 @@ export const Tasklistsection = () => {
           })}
         </ul>
       </div>
-
-      {type === "todo" && (
-        <ModalTodo
-          isOpen={isOpen}
-          onClose={() => dispatch(closeElementModal())}
-        />
-      )}
     </>
   );
 };
+
+
+

@@ -1,4 +1,4 @@
-import { createAsyncThunk } from "@reduxjs/toolkit";
+import { createAsyncThunk} from "@reduxjs/toolkit";
 import { AxiosError } from "axios";
 import { CalendarTodo } from "../types/typesTodoApi";
 import { api } from "./api";
@@ -131,3 +131,24 @@ export const deleteTodoApi = createAsyncThunk<
     );
   }
 });
+
+
+
+export const deleteManyTodosApi = createAsyncThunk<string[], string[]>(
+  "todoData/deleteManyTodos",
+  async (ids, thunkAPI) => {
+    try {
+      const response = await api.delete("/api/todo", { data: { ids } });
+
+      appToast.delete(`Deleted tasks: ${response.data.data.deletedCount}`);
+
+      return response.data.data.deletedIds;
+    } catch (error) {
+      const err = error as AxiosError<{ message?: string }>;
+
+      return thunkAPI.rejectWithValue(
+        err.response?.data?.message || "Something went wrong",
+      );
+    }
+  },
+);
