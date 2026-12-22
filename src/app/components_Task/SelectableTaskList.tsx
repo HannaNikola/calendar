@@ -21,8 +21,16 @@ export const SelectableTaskList = ({ todos }: { todos: CalendarTodo[] }) => {
     PAGE_SIZE,
   );
 
-  const { selectedSet, selectedIds, allSelected, toggle, toggleAll, clear } =
-    useTodoSelection(pageItems);
+  const {
+    selectMode,
+    selectedSet,
+    selectedIds,
+    allSelected,
+    toggle,
+    toggleAll,
+    clear,
+    exit,
+  } = useTodoSelection(pageItems);
 
   useEffect(() => {
     clear();
@@ -31,7 +39,7 @@ export const SelectableTaskList = ({ todos }: { todos: CalendarTodo[] }) => {
   const handleDeleteSelected = async () => {
     try {
       await dispatch(deleteManyTodosApi(selectedIds)).unwrap();
-      clear();
+      exit();
     } catch {
       // ошибку показывает тост
     }
@@ -40,10 +48,12 @@ export const SelectableTaskList = ({ todos }: { todos: CalendarTodo[] }) => {
   return (
     <div className="flex min-h-0 w-full flex-1 flex-col">
       <SelectionToolbar
+        selectMode={selectMode}
         allSelected={allSelected}
         selectedCount={selectedIds.length}
         total={pageItems.length}
         onToggleAll={toggleAll}
+        onCancel={exit}
         onDelete={handleDeleteSelected}
       />
 
@@ -52,7 +62,7 @@ export const SelectableTaskList = ({ todos }: { todos: CalendarTodo[] }) => {
           <TaskItem
             key={item._id}
             item={item}
-            selectable
+            selectable={selectMode}
             checked={selectedSet.has(item._id)}
             onToggle={toggle}
           />
