@@ -2,10 +2,12 @@ import { Button } from "../shared/ui/Button";
 import { SelectionToolbarProps } from "../types/typeSelectionToolbar";
 
 export const SelectionToolbar = ({
+  selectMode,
   allSelected,
   selectedCount,
   total,
   onToggleAll,
+  onCancel,
   onDelete,
 }: SelectionToolbarProps) => {
   if (total === 0) return null;
@@ -40,7 +42,6 @@ export const SelectionToolbar = ({
         </div>
         <span className="text-sm font-medium text-main">Select all</span>
       </label>
-
       {selectedCount > 0 && (
         <Button variant="default" size="default" onClick={onDelete}>
           Delete ({selectedCount})
