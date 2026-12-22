@@ -1,11 +1,10 @@
+
 export type SelectionToolbarProps = {
+  selectMode: boolean;
   allSelected: boolean;
   selectedCount: number;
-  selectMode: boolean;  
   total: number;
   onToggleAll: () => void;
-  onDelete: () => void;
   onCancel: () => void;
-  
+  onDelete: () => void;
 };
-
