@@ -7,30 +7,42 @@ import timeGridPlugin from "@fullcalendar/timegrid";
 import multiMonthPlugin from "@fullcalendar/multimonth";
 import listPlugin from "@fullcalendar/list";
 import { useEffect, useRef, useState } from "react";
-import { useSelector } from "react-redux";
-import { RootState } from "@/app/store/store";
+import { useDispatch, useSelector } from "react-redux";
+import { AppDispatch, RootState } from "@/app/store/store";
 import { useEventHandlers } from "../hooks/useEventHandlers";
-import { EventDropArg } from "@fullcalendar/core/index.js";
+import { EventClickArg, EventDropArg } from "@fullcalendar/core/index.js";
 import tippy from "tippy.js";
 import { useScreenType } from "../hooks/useScreenType";
 import { useCalendarLayout } from "../hooks/useCalendarLayout";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
+import { openElementModal } from "../store/sharedComponent/modalReducer";
 
 type FullCalendarType = InstanceType<typeof FullCalendar>;
 
 export const CalendarEl = () => {
+  const dispatch = useDispatch<AppDispatch>();
+
   const { events, status } = useSelector((state: RootState) => state.eventData);
+
+  const { todos } = useSelector((state: RootState) => state.todo);
+
   const screenType = useScreenType();
+
   const { handleSelectEvent, handleSlotAction, handelUpdateEvent } =
     useEventHandlers();
+
   const [showLoader, setShowLoader] = useState(false);
+
   const calendarRef = useRef<FullCalendarType | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
+
   const { adjustCalendarLayout, isMobileWidth, calendarClasses } =
     useCalendarLayout(calendarRef, containerRef, screenType);
+
   const [slotData, setSlotData] = useState<{
     slotStart: Date | null;
     slotEnd: Date | null;
@@ -52,17 +64,21 @@ export const CalendarEl = () => {
     const selectedDate = new Date(`${date}T12:00:00`);
 
     if (Number.isNaN(selectedDate.getTime())) return;
+
     calendarApi.changeView("timeGridDay", selectedDate);
+
     router.replace(pathname, { scroll: false });
   }, [searchParams, router, pathname]);
 
+  
   useEffect(() => {
     if (status === "loading") {
       const timeout = setTimeout(() => setShowLoader(true), 1000);
+
       return () => clearTimeout(timeout);
-    } else {
-      setShowLoader(false);
     }
+
+    setShowLoader(false);
   }, [status]);
 
   const parsedEvents = events.map((event) => ({
@@ -72,17 +88,44 @@ export const CalendarEl = () => {
     start: event.start ? new Date(event.start) : new Date(),
     end: event.end ? new Date(event.end) : new Date(),
     allDay: event.allDay ?? false,
+
     extendedProps: {
       todoID: event.todoIds,
       isCompletedTask: event.isCompletedTask,
     },
   }));
 
+  const parsedTodos = todos
+    .filter((todo) => todo.end)
+    .map((todo) => ({
+      id: `todo-${todo._id}`,
+      title: todo.title,
+
+      start: new Date(todo.end!),
+      allDay: false,
+      display: "block" as const,
+
+      backgroundColor: todo.isOverdue ? "#FCA5A5" : "#DDF2D1",
+
+      borderColor: todo.isOverdue ? "#FCA5A5" : "#DDF2D1",
+
+      textColor: "#333333",
+
+      extendedProps: {
+        type: "task",
+        todoID: todo._id,
+        isOverdue: todo.isOverdue,
+      },
+    }));
+
+  const calendarItems = [...parsedEvents, ...parsedTodos];
+
   const handleMouseEnter = ({ el, event }: any) => {
     const time = event.start?.toLocaleTimeString([], {
       hour: "2-digit",
       minute: "2-digit",
     });
+
     if (screenType === "desktop") {
       tippy(el, {
         content: `<strong>${event.title}</strong><br/>${time}`,
@@ -93,10 +136,16 @@ export const CalendarEl = () => {
       });
     }
   };
+
   const handleEventDrop = (info: EventDropArg) => {
     const { event } = info;
 
     if (!event.start) {
+      info.revert();
+      return;
+    }
+
+    if (event.extendedProps.type === "task") {
       info.revert();
       return;
     }
@@ -111,21 +160,34 @@ export const CalendarEl = () => {
     });
   };
 
+  const handleCalendarEventClick = (info: EventClickArg) => {
+    const { event } = info;
+
+    if (event.extendedProps.type === "task") {
+      dispatch(
+        openElementModal({
+          type: "todo",
+          mode: "editTodo",
+          data: {
+            selectedId: event.extendedProps.todoID,
+          },
+        }),
+      );
+
+      return;
+    }
+
+    handleSelectEvent(info);
+  };
+
   return (
-    <section className="flex flex-col w-full h-full ">
+    <section className="flex flex-col w-full h-full">
       {showLoader ? (
         <div className="fixed inset-0 flex items-center justify-center z-50">
           <div className="w-12 h-12 border-4 border-blue-400 border-dashed rounded-full border-t-transparent animate-spin" />
         </div>
       ) : (
-        <div
-          ref={containerRef}
-          className={`
-            sm:px-4 flex-1
-            
-            ${calendarClasses}
-          `}
-        >
+        <div ref={containerRef} className={`sm:px-4 flex-1 ${calendarClasses}`}>
           <FullCalendar
             ref={calendarRef}
             plugins={[
@@ -141,7 +203,7 @@ export const CalendarEl = () => {
               left: "prev,next today",
               center: "title",
               right:
-                "timeGridDay, timeGridWeek, dayGridMonth, listPlugin ,multiMonthYear",
+                "timeGridDay,timeGridWeek,dayGridMonth,listPlugin,multiMonthYear",
             }}
             views={{
               timeGridDay: {
@@ -176,19 +238,23 @@ export const CalendarEl = () => {
 
               return `${weekday} ${day}/${month}`;
             }}
-            events={parsedEvents}
+            events={calendarItems}
             editable={true}
+            eventAllow={(_, draggedEvent) =>
+              draggedEvent !== null &&
+              draggedEvent.extendedProps.type !== "task"
+            }
             selectable={true}
             select={(arg) => handleSlotAction(arg, setSlotData)}
             dateClick={(arg) => handleSlotAction(arg, setSlotData)}
-            eventClick={handleSelectEvent}
+            eventClick={handleCalendarEventClick}
             eventMouseEnter={handleMouseEnter}
             eventDrop={handleEventDrop}
             stickyHeaderDates="auto"
             height="100%"
             contentHeight="auto"
             expandRows={true}
-            eventClassNames="bg-event hover:bg-hover-event text-white"
+            eventClassNames="hover:opacity-80"
             datesSet={adjustCalendarLayout}
             viewDidMount={adjustCalendarLayout}
             windowResize={adjustCalendarLayout}
