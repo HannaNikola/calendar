@@ -6,7 +6,7 @@ import interactionPlugin from "@fullcalendar/interaction";
 import timeGridPlugin from "@fullcalendar/timegrid";
 import multiMonthPlugin from "@fullcalendar/multimonth";
 import listPlugin from "@fullcalendar/list";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/app/store/store";
 import { useEventHandlers } from "../hooks/useEventHandlers";
@@ -16,6 +16,7 @@ import { useScreenType } from "../hooks/useScreenType";
 import { useCalendarLayout } from "../hooks/useCalendarLayout";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { openElementModal } from "../store/sharedComponent/modalReducer";
+import { useTodoHandlers } from "../hooks/useTodoHandlers";
 
 type FullCalendarType = InstanceType<typeof FullCalendar>;
 
@@ -30,6 +31,7 @@ export const CalendarEl = () => {
 
   const { handleSelectEvent, handleSlotAction, handelUpdateEvent } =
     useEventHandlers();
+  const { handelUpdateTodo } = useTodoHandlers();
 
   const [showLoader, setShowLoader] = useState(false);
 
@@ -70,7 +72,6 @@ export const CalendarEl = () => {
     router.replace(pathname, { scroll: false });
   }, [searchParams, router, pathname]);
 
-  
   useEffect(() => {
     if (status === "loading") {
       const timeout = setTimeout(() => setShowLoader(true), 1000);
@@ -81,44 +82,55 @@ export const CalendarEl = () => {
     setShowLoader(false);
   }, [status]);
 
-  const parsedEvents = events.map((event) => ({
-    ...event,
-    id: event._id,
+  const parsedEvents = useMemo(
+    () =>
+      events.map((event) => ({
+        ...event,
+        id: event._id,
 
-    start: event.start ? new Date(event.start) : new Date(),
-    end: event.end ? new Date(event.end) : new Date(),
-    allDay: event.allDay ?? false,
+        start: event.start ? new Date(event.start) : new Date(),
+        end: event.end ? new Date(event.end) : new Date(),
+        allDay: event.allDay ?? false,
 
-    extendedProps: {
-      todoID: event.todoIds,
-      isCompletedTask: event.isCompletedTask,
-    },
-  }));
+        extendedProps: {
+          todoID: event.todoIds,
+          isCompletedTask: event.isCompletedTask,
+        },
+      })),
+    [events],
+  );
 
-  const parsedTodos = todos
-    .filter((todo) => todo.end)
-    .map((todo) => ({
-      id: `todo-${todo._id}`,
-      title: todo.title,
+  const parsedTodos = useMemo(
+    () =>
+      todos
+        .filter((todo) => todo.end && !todo.isCompletedTask)
+        .map((todo) => ({
+          id: `todo-${todo._id}`,
+          title: todo.title,
 
-      start: new Date(todo.end!),
-      allDay: false,
-      display: "block" as const,
+          start: new Date(todo.end!),
+          allDay: false,
+          display: "block" as const,
 
-      backgroundColor: todo.isOverdue ? "#FCA5A5" : "#DDF2D1",
+          durationEditable: false,
 
-      borderColor: todo.isOverdue ? "#FCA5A5" : "#DDF2D1",
+          backgroundColor: todo.isOverdue ? "#FCA5A5" : "#DDF2D1",
+          borderColor: todo.isOverdue ? "#FCA5A5" : "#DDF2D1",
+          textColor: "#333333",
 
-      textColor: "#333333",
+          extendedProps: {
+            type: "task",
+            todoID: todo._id,
+            isOverdue: todo.isOverdue,
+          },
+        })),
+    [todos],
+  );
 
-      extendedProps: {
-        type: "task",
-        todoID: todo._id,
-        isOverdue: todo.isOverdue,
-      },
-    }));
-
-  const calendarItems = [...parsedEvents, ...parsedTodos];
+  const calendarItems = useMemo(
+    () => [...parsedEvents, ...parsedTodos],
+    [parsedEvents, parsedTodos],
+  );
 
   const handleMouseEnter = ({ el, event }: any) => {
     const time = event.start?.toLocaleTimeString([], {
@@ -137,7 +149,7 @@ export const CalendarEl = () => {
     }
   };
 
-  const handleEventDrop = (info: EventDropArg) => {
+  const handleEventDrop = async (info: EventDropArg) => {
     const { event } = info;
 
     if (!event.start) {
@@ -146,7 +158,13 @@ export const CalendarEl = () => {
     }
 
     if (event.extendedProps.type === "task") {
-      info.revert();
+      try {
+        await handelUpdateTodo(event.extendedProps.todoID, {
+          end: event.start,
+        });
+      } catch {
+        info.revert();
+      }
       return;
     }
 
@@ -240,10 +258,6 @@ export const CalendarEl = () => {
             }}
             events={calendarItems}
             editable={true}
-            eventAllow={(_, draggedEvent) =>
-              draggedEvent !== null &&
-              draggedEvent.extendedProps.type !== "task"
-            }
             selectable={true}
             select={(arg) => handleSlotAction(arg, setSlotData)}
             dateClick={(arg) => handleSlotAction(arg, setSlotData)}
