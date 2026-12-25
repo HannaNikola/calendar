@@ -167,15 +167,18 @@ export const CalendarEl = () => {
       }
       return;
     }
-
-    handelUpdateEvent({
-      _id: event.id,
-      title: event.title,
-      start: event.start,
-      end: event.end,
-      allDay: event.allDay,
-      isCompletedTask: event.extendedProps.isCompletedTask ?? false,
-    });
+    try {
+      handelUpdateEvent({
+        _id: event.id,
+        title: event.title,
+        start: event.start,
+        end: event.end,
+        allDay: event.allDay,
+        isCompletedTask: event.extendedProps.isCompletedTask ?? false,
+      });
+    } catch {
+      info.revert();
+    }
   };
 
   const handleCalendarEventClick = (info: EventClickArg) => {
