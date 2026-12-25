@@ -73,7 +73,7 @@ export const useEventHandlers = () => {
     ).unwrap();
   };
 
-  const handelUpdateEvent = (eventData: CalendarEvent) => {
+  const handelUpdateEvent = async (eventData: CalendarEvent) => {
     if (!eventData._id) return;
 
     return dispatch(
@@ -88,16 +88,15 @@ export const useEventHandlers = () => {
           isCompletedTask: eventData.isCompletedTask,
         },
       }),
-    )
-      .unwrap()
-      .finally(() => dispatch(closeElementModal()));
+    ).unwrap();
   };
 
-  const handleDeleteEvent = () => {
+  const handleDeleteEvent = async () => {
     if (!selectedEvent?._id) return;
-
-    dispatch(deleteEventApi(selectedEvent._id));
-    dispatch(closeElementModal());
+    try {
+      dispatch(deleteEventApi(selectedEvent._id));
+      dispatch(closeElementModal());
+    } catch {}
   };
 
   return {
