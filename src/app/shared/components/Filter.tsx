@@ -42,6 +42,7 @@ export const Filter = () => {
     } else {
       dispatch(setFilterEntity(null));
     }
+   
   }, [pathname, dispatch]);
 
   useEffect(() => {

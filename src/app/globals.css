@@ -79,7 +79,7 @@
 
 
 
-@layer base {
+ @layer base {
   /* Базовые стили */
   html,
   body,
@@ -89,7 +89,11 @@
     padding: 0;
     -webkit-tap-highlight-color: transparent;
     touch-action: pan-y;
-  }
+     overflow: hidden;
+    height: 100%;
+  } 
+
+ 
 
   html.translated-ltr {
     all: unset; /* убирает переведённые стили браузера */
