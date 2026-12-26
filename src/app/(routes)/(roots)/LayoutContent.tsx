@@ -26,14 +26,15 @@ export const LayoutContent = ({ children, screenType }: any) => {
     handelUpdateEvent,
   } = useEventHandlers();
   const mode = pathname.startsWith("/task") ? "task" : "calendar";
+
   return (
     <>
       <Header
         onSettingsClick={() => setSidebarOpen(true)}
         isSettingsOpen={sidebarOpen}
       />
-      <main className="flex-1 w-full overflow-y-auto pt-[60px] max-lg:pb-[60px]">
-        <PageWrapper>
+      <main className="flex min-h-0 w-full flex-1 flex-col overflow-hidden pt-[60px] max-lg:pb-[60px]">
+        <PageWrapper className="min-h-0! h-full overflow-hidden ">
           {screenType === "desktop" && (
             <div className="max-xl:hidden">
               <SmallCalendar mode={mode} />
@@ -60,7 +61,9 @@ export const LayoutContent = ({ children, screenType }: any) => {
             />
           )}
 
-          <Suspense>{children}</Suspense>
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+            <Suspense>{children}</Suspense>
+          </div>
         </PageWrapper>
       </main>
       <Footer type={screenType} onSettingsClick={() => setSidebarOpen(true)} />

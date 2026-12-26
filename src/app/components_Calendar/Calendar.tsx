@@ -202,13 +202,18 @@ export const CalendarEl = () => {
   };
 
   return (
-    <section className="flex flex-col w-full h-full">
+    <section
+      className="relative w-full
+    h-[calc(100dvh-76px)] max-lg:h-[calc(100dvh-136px)]
+    [&_.fc-scroller]:[scrollbar-width:none]
+    [&_.fc-scroller::-webkit-scrollbar]:hidden"
+    >
       {showLoader ? (
         <div className="fixed inset-0 flex items-center justify-center z-50">
           <div className="w-12 h-12 border-4 border-blue-400 border-dashed rounded-full border-t-transparent animate-spin" />
         </div>
       ) : (
-        <div ref={containerRef} className={`sm:px-4 flex-1 ${calendarClasses}`}>
+        <div ref={containerRef} className="absolute inset-0 sm:px-4">
           <FullCalendar
             ref={calendarRef}
             plugins={[
@@ -269,7 +274,7 @@ export const CalendarEl = () => {
             eventDrop={handleEventDrop}
             stickyHeaderDates="auto"
             height="100%"
-            contentHeight="auto"
+            handleWindowResize={true}
             expandRows={true}
             eventClassNames="hover:opacity-80"
             datesSet={adjustCalendarLayout}
