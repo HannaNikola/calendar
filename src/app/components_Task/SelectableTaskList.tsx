@@ -11,7 +11,7 @@ import { SelectionToolbar } from "./SelectionToolbar";
 import { TaskItem } from "./TaskItem";
 import { Button } from "../shared/ui/Button";
 import { ConfirmDeleteModal } from "../shared/ui/ConfirmDeleteModal";
-import { AxiosError } from "axios";
+
 
 const PAGE_SIZE = 10;
 
@@ -52,7 +52,7 @@ export const SelectableTaskList = ({ todos }: { todos: CalendarTodo[] }) => {
   };
 
   return (
-    <div className="flex min-h-0 w-full flex-1 flex-col">
+    <section className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <SelectionToolbar
         allSelected={allSelected}
         selectedCount={selectedIds.length}
@@ -63,7 +63,7 @@ export const SelectableTaskList = ({ todos }: { todos: CalendarTodo[] }) => {
         onCancel={exit}
       />
 
-      <ul className="flex w-full flex-1 flex-col">
+      <ul className="min-h-0 flex-1 overflow-y-auto scrollbar-hide">
         {pageItems.map((item) => (
           <TaskItem
             key={item._id}
@@ -104,6 +104,6 @@ export const SelectableTaskList = ({ todos }: { todos: CalendarTodo[] }) => {
           Next
         </Button>
       </div>
-    </div>
+    </section>
   );
 };

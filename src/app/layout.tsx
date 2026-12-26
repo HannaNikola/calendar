@@ -17,7 +17,7 @@ export default function RootLayout({
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
       </head>
-      <body className="h-full w-full overflow-x-hidden flex flex-col items-center justify-center">
+      <body className="flex h-dvh w-full flex-col overflow-x-hidden">
         <Provider store={store}>
           <AuthRedirectListener />
           <Toaster

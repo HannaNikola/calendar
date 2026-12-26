@@ -19,7 +19,7 @@ export default function TaskLayout({
   const { isOpen, type } = useSelector((state: RootState) => state.modal);
 
   return (
-    <div className="flex min-h-0 w-full flex-1 flex-col">
+    <div className="flex min-h-0 w-full flex-1 flex-col ">
       <div className="mb-4 flex flex-row justify-center gap-5">
         <TaskNavigation />
       </div>
